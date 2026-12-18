@@ -1,9 +1,15 @@
+import sys
 import tomllib
 import optparse
 
 def parse(path):
-    with open(path, 'rb') as f:
-        data = tomllib.load(f)
+    try:
+        with open(path, 'rb') as f:
+            data = tomllib.load(f)
+    except FileNotFoundError:
+        sys.exit("error: File not found")
+    except tomllib.TOMLDecodeError as e:
+        sys.exit(f"error: {e}")
 
     print(f"{data['model']['name']} v{data['model']['version']}\n\nDimensions")
     for i in data['dimensions']:
@@ -22,4 +28,7 @@ if __name__ == '__main__':
     parser = optparse.OptionParser()
     parser.add_option('-p', '--path')
     args = parser.parse_args()
-    parse(args[0].path)
+    if args[0].path is None:
+        parser.error("Path is required")
+    else:
+        parse(args[0].path)
