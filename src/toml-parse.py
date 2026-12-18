@@ -2,6 +2,7 @@ import sys
 import tomllib
 import optparse
 
+
 def parse(path):
     try:
         with open(path, 'rb') as f:
@@ -11,6 +12,29 @@ def parse(path):
     except tomllib.TOMLDecodeError as e:
         sys.exit(f"error: {e}")
 
+    return data
+
+def validate(data):
+    if 'model' not in data:
+        sys.exit("Missing model section")
+    if 'name' not in data['model']:
+        sys.exit("Missing model name")
+    if 'version' not in data['model']:
+        sys.exit("Missing model version")
+    if 'dimensions' not in data:
+        sys.exit("Missing dimensions section")
+    for key, value in data['dimensions'].items():
+        if type(value) is not int or value <= 0:
+            sys.exit(f"Invalid dimension: {key}")
+    if 'layers' not in data or len(data['layers']) == 0:
+        sys.exit("No layers defined")
+    i = 0
+    for layer in data['layers']:
+        i += 1
+        if 'type' not in layer:
+            sys.exit(f"Missing type in layer {i}")
+
+def display(data):
     print(f"{data['model']['name']} v{data['model']['version']}\n\nDimensions")
     for i in data['dimensions']:
         print(f"\t{i}\t{data['dimensions'][i]}".expandtabs(4))
@@ -24,6 +48,12 @@ def parse(path):
             if key != 'type':
                 print(f"\t\t{key}\t{value}".expandtabs(6))
 
+
+def main(path):
+    data = parse(path)
+    validate(data)
+    display(data)
+
 if __name__ == '__main__':
     parser = optparse.OptionParser()
     parser.add_option('-p', '--path')
@@ -31,4 +61,4 @@ if __name__ == '__main__':
     if args[0].path is None:
         parser.error("Path is required")
     else:
-        parse(args[0].path)
+        main(args[0].path)
