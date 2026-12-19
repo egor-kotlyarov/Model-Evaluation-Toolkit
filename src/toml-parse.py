@@ -61,6 +61,20 @@ def validate(data):
         if layer['type'].strip() == "":
             sys.exit(f"Layer type ({i}) is empty")
 
+def resolve(data):
+    j = 0
+    for layer in data['layers']:
+        j += 1
+        for key, value in layer.items():
+            if type(value) is str and value.startswith(("$", "&")):
+                if value[1:] not in data['dimensions']:
+                    sys.exit(f"error: Unknown dimension '{value}' in layer ({j})")
+                if key == 'type':
+                    sys.exit(f"error: Type must be string ({j})")
+                layer[key] = data['dimensions'][value[1:]]
+
+    return data
+    
 def display(data):
     print(f"{data['model']['name']} v{data['model']['version']}\n\nDimensions")
     for i in data['dimensions']:
@@ -79,6 +93,7 @@ def display(data):
 def main(path):
     data = parse(path)
     validate(data)
+    resolve(data)
     display(data)
 
 if __name__ == '__main__':
