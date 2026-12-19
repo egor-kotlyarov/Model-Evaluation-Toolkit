@@ -17,22 +17,49 @@ def parse(path):
 def validate(data):
     if 'model' not in data:
         sys.exit("Missing model section")
+    if type(data['model']) is not dict:
+        sys.exit("Model type is not dict")
+
     if 'name' not in data['model']:
         sys.exit("Missing model name")
+    if type(data['model']['name']) is not str:
+        sys.exit("Name is not string")
+    if data['model']['name'].strip() == "":
+        sys.exit("Name is empty")
+
     if 'version' not in data['model']:
         sys.exit("Missing model version")
+    if type(data['model']['version']) is not str:
+        sys.exit("Version is not string")
+    if data['model']['version'].strip() == "":
+        sys.exit("Version is empty")
+
     if 'dimensions' not in data:
         sys.exit("Missing dimensions section")
+    if type(data['dimensions']) is not dict:
+        sys.exit("Dimensions is not dictionary")
     for key, value in data['dimensions'].items():
         if type(value) is not int or value <= 0:
             sys.exit(f"Invalid dimension: {key}")
-    if 'layers' not in data or len(data['layers']) == 0:
+
+    if 'layers' not in data:
         sys.exit("No layers defined")
+    if type(data['layers']) is not list:
+        sys.exit("Layers is not list")
+    if len(data['layers']) == 0:
+        sys.exit("No layers defined")
+    
     i = 0
     for layer in data['layers']:
         i += 1
+        if type(layer) is not dict:
+            sys.exit(f"Layer ({i}) is not dictionary")
         if 'type' not in layer:
             sys.exit(f"Missing type in layer {i}")
+        if type(layer['type']) is not str:
+            sys.exit(f"Type of layer ({i}) is not string")
+        if layer['type'].strip() == "":
+            sys.exit(f"Layer type ({i}) is empty")
 
 def display(data):
     print(f"{data['model']['name']} v{data['model']['version']}\n\nDimensions")
