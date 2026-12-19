@@ -1,4 +1,5 @@
 import optparse
+from builder import build_model
 from layers import validate_layers
 from parse import parse, validate, resolve, display
 
@@ -7,6 +8,7 @@ def main(path):
     validate(data)
     resolve(data)
     validate_layers(data)
+    model = build_model(data)
     display(data)
 
 if __name__ == '__main__':
