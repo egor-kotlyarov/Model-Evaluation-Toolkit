@@ -1,11 +1,12 @@
 import optparse
+from schemas import MODEL_SCHEMA
 from builder import build_model
 from layers import validate_layers
 from parse import parse, validate, resolve, display
 
 def main(path):
     data = parse(path)
-    validate(data)
+    validate(data, MODEL_SCHEMA)
     resolve(data)
     validate_layers(data)
     model = build_model(data)

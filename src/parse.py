@@ -13,74 +13,54 @@ def parse(path):
 
     return data
 
-def validate(data):
-    if 'model' not in data:
-        sys.exit("Missing model section")
-    if type(data['model']) is not dict:
-        sys.exit("Model type is not dict")
+def validate(data, schema, path=""):
+    for key in data:
+        current_path = f"{path}.{key}" if path else key
 
-    if 'name' not in data['model']:
-        sys.exit("Missing model name")
-    if type(data['model']['name']) is not str:
-        sys.exit("Name is not string")
-    if data['model']['name'].strip() == "":
-        sys.exit("Name is empty")
+        if key.startswith("@") or (key not in schema and "@" + key not in schema):
+            sys.exit(f"error: Unknown field '{current_path}'")
 
-    if 'version' not in data['model']:
-        sys.exit("Missing model version")
-    if type(data['model']['version']) is not str:
-        sys.exit("Version is not string")
-    if data['model']['version'].strip() == "":
-        sys.exit("Version is empty")
+    for key, value in schema.items():
+        optional = key.startswith("@")
+        if optional:
+            key = key[1:]
+        current_path = f"{path}.{key}" if path else key
+        if key not in data:
+            if optional:
+                continue
+            sys.exit(f"error: Missing required field '{current_path}'")
+        if type(value) is dict:
+            if type(data[key]) is not dict:
+                sys.exit(f"error: Section '{current_path}' must be a dictionary")
+            validate(data[key], value, current_path)
+        elif type(data[key]) is not value:
+            sys.exit(f"error: Field '{current_path}' must be of type {value.__name__}")
+        
 
-    if 'dimensions' not in data:
-        sys.exit("Missing dimensions section")
-    if type(data['dimensions']) is not dict:
-        sys.exit("Dimensions is not dictionary")
-    for key, value in data['dimensions'].items():
-        if type(value) is not int or value <= 0:
-            sys.exit(f"Invalid dimension: {key}")
-
-    if 'layers' not in data:
-        sys.exit("No layers defined")
-    if type(data['layers']) is not list:
-        sys.exit("Layers is not list")
-    if len(data['layers']) == 0:
-        sys.exit("No layers defined")
-    
-    i = 0
-    for layer in data['layers']:
-        i += 1
-        if type(layer) is not dict:
-            sys.exit(f"Layer ({i}) is not dictionary")
-        if 'type' not in layer:
-            sys.exit(f"Missing type in layer {i}")
-        if type(layer['type']) is not str:
-            sys.exit(f"Type of layer ({i}) is not string")
-        if layer['type'].strip() == "":
-            sys.exit(f"Layer type ({i}) is empty")
-        for key in layer:
-            if key.startswith('@'):
-                sys.exit(f"error: Parameter name '{key}' cannot start with '@' in layer {i}")
 
 def resolve(data):
     j = 0
+    dimensions = data.get('dimensions', {})
     for layer in data['layers']:
         j += 1
         for key, value in layer.items():
             if type(value) is str and value.startswith(("$", "&")):
-                if value[1:] not in data['dimensions']:
+                if value[1:] not in dimensions:
                     sys.exit(f"error: Unknown dimension '{value}' in layer ({j})")
                 if key == 'type':
                     sys.exit(f"error: Layer type cannot reference a dimension")
-                layer[key] = data['dimensions'][value[1:]]
+                layer[key] = dimensions[value[1:]]
 
     return data
     
 def display(data):
-    print(f"{data['model']['name']} v{data['model']['version']}\n\nDimensions")
-    for i in data['dimensions']:
-        print(f"\t{i}\t{data['dimensions'][i]}".expandtabs(4))
+    print(f"{data['model']['name']} v{data['model']['version']}")
+
+    dimensions = data.get('dimensions', {})
+    if dimensions:
+        print("\nDimensions")
+        for key, value in dimensions.items():
+            print(f"\t{key}\t{value}".expandtabs(4))
 
     layers = data['layers']
     cnt_layers = len(layers)

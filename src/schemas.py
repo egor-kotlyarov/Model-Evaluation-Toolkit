@@ -1,0 +1,52 @@
+MODEL_SCHEMA = {
+    'model': {
+        'name': str,
+        'version': str
+    },
+    'input': {
+        'shape': list
+    },
+    '@dimensions': dict,
+    'layers': list
+}
+
+EXPERIMENT_SCHEMA = {
+    'experiment': {
+        'name': str,
+        'models': list,
+        'dataset': str
+    },
+    'training': {
+        'epochs': int,
+        'learning_rate': float,
+        '@batch_size': int,
+        '@optimizer': str,
+        'loss': str
+    },
+    '@reproducibility': {
+        '@seed': int
+    },
+    '@metrics': {
+        '@accuracy': bool,
+        '@mse': bool,
+        '@mae': bool,
+        '@training_time': bool,
+        '@parameters': bool
+    },
+    '@output': {
+        '@directory': str,
+        '@plots': bool,
+        '@log_scale': bool
+    }
+}
+
+DATASET_SCHEMA = {
+    'dataset': {
+        'name': str,
+        'task': str
+    },
+    'data': {
+        'X': list,
+        'Y': list
+    }
+}
