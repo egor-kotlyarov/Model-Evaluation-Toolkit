@@ -1,0 +1,19 @@
+import optparse
+from layers import validate_layers
+from parse import parse, validate, resolve, display
+
+def main(path):
+    data = parse(path)
+    validate(data)
+    resolve(data)
+    validate_layers(data)
+    display(data)
+
+if __name__ == '__main__':
+    parser = optparse.OptionParser()
+    parser.add_option('-p', '--path')
+    args = parser.parse_args()
+    if args[0].path is None:
+        parser.error("Path is required")
+    else:
+        main(args[0].path)

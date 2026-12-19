@@ -1,6 +1,5 @@
 import sys
 import tomllib
-import optparse
 
 
 def parse(path):
@@ -60,6 +59,9 @@ def validate(data):
             sys.exit(f"Type of layer ({i}) is not string")
         if layer['type'].strip() == "":
             sys.exit(f"Layer type ({i}) is empty")
+        for key in layer:
+            if key.startswith('@'):
+                sys.exit(f"error: Parameter name '{key}' cannot start with '@' in layer {i}")
 
 def resolve(data):
     j = 0
@@ -70,7 +72,7 @@ def resolve(data):
                 if value[1:] not in data['dimensions']:
                     sys.exit(f"error: Unknown dimension '{value}' in layer ({j})")
                 if key == 'type':
-                    sys.exit(f"error: Type must be string ({j})")
+                    sys.exit(f"error: Layer type cannot reference a dimension")
                 layer[key] = data['dimensions'][value[1:]]
 
     return data
@@ -88,19 +90,3 @@ def display(data):
         for key, value in layers[i].items():
             if key != 'type':
                 print(f"\t\t{key}\t{value}".expandtabs(6))
-
-
-def main(path):
-    data = parse(path)
-    validate(data)
-    resolve(data)
-    display(data)
-
-if __name__ == '__main__':
-    parser = optparse.OptionParser()
-    parser.add_option('-p', '--path')
-    args = parser.parse_args()
-    if args[0].path is None:
-        parser.error("Path is required")
-    else:
-        main(args[0].path)

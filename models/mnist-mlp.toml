@@ -1,0 +1,26 @@
+[model]
+name = "MNIST-MLP"
+version = "0.1.0"
+
+[input]
+shape = [1, 28, 28]
+
+[dimensions]
+hidden_dim = 128
+num_classes = 10
+
+[[layers]]
+type = "flatten"
+
+[[layers]]
+type = "linear"
+out = "$hidden_dim"
+bias = true
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = "$num_classes"
+bias = true

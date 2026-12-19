@@ -5,11 +5,10 @@ version = "0.1.0"
 [dimensions]
 vocab_size = 8192
 hidden_dim = 256
-state_dim = 64
 
 [[layers]]
 type = "embedding"
-dim = "hidden_dim"
+dim = "$hidden_dim"
 
 [[layers]]
 type = "linear"
@@ -18,4 +17,4 @@ bias = true
 
 [[layers]]
 type = "relu"
-out = "vocab_size"
+out = "$vocab_size"
