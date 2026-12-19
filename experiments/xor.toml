@@ -1,0 +1,31 @@
+[experiment]
+name = "XOR: Training Convergence"
+models = [
+    "models/xor-a.toml",
+    "models/xor-b.toml",
+    "models/xor-c.toml",
+    "models/xor-d.toml"
+]
+dataset = "datasets/xor.toml"
+
+[training]
+epochs = 1000
+batch_size = 4
+learning_rate = 0.01
+optimizer = "sgd"
+loss = "mse"
+
+[reproducibility]
+seed = 42
+
+[metrics]
+accuracy = true
+mse = true
+mae = true
+training_time = true
+parameters = true
+
+[output]
+directory = "results/xor"
+plots = true
+log_scale = true

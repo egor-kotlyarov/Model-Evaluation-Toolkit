@@ -1,0 +1,12 @@
+[model]
+name = "XOR-B"
+version = "1.0.0"
+
+[input]
+shape = [2]
+
+[dimensions]
+
+[[layers]]
+type = "linear"
+out = 1

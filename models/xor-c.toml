@@ -1,0 +1,35 @@
+[model]
+name = "XOR-C"
+version = "1.0.0"
+
+[input]
+shape = [2]
+
+[dimensions]
+hidden_dim = 128
+intermediate_dim = 256
+
+[[layers]]
+type = "linear"
+out = "$hidden_dim"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = "$intermediate_dim"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = "$hidden_dim"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = 1

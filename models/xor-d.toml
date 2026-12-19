@@ -1,0 +1,20 @@
+[model]
+name = "XOR-D"
+version = "1.0.0"
+
+[input]
+shape = [2]
+
+[dimensions]
+hidden_dim = 2
+
+[[layers]]
+type = "linear"
+out = "$hidden_dim"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = 1
