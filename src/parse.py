@@ -1,7 +1,6 @@
 import sys
 import tomllib
 
-
 def parse(path):
     try:
         with open(path, 'rb') as f:

@@ -21,7 +21,7 @@ EXPERIMENT_SCHEMA = {
         'learning_rate': float,
         '@batch_size': int,
         '@optimizer': str,
-        'loss': str
+        '@loss': str
     },
     '@reproducibility': {
         '@seed': int
