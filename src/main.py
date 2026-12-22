@@ -27,9 +27,9 @@ def main(path):
     if log_scale:
         plt.yscale("log")
 
-    directory = f"{config.get('output', {}).get('directory', 'results')}/convergence.png"
+    directory = f"{config.get('output', {}).get('directory', 'results')}"
     Path(directory).mkdir(parents=True, exist_ok=True)
-    plt.savefig(directory , dpi=300, bbox_inches="tight")
+    plt.savefig(f'{directory}/convergence.png', dpi=300, bbox_inches="tight")
     plt.show()
 
 
