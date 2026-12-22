@@ -23,6 +23,8 @@ def build_model(data):
         elif layer['type'].lower() == 'flatten':
             layers.append(nn.Flatten())
             current_shape = [math.prod(current_shape)]
+        else:
+            sys.exit(f"error: Unknown layer ({layer['type'].lower()})")
 
     model = nn.Sequential(*layers)
     return model

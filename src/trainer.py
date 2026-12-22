@@ -42,11 +42,18 @@ def train(model, X, Y, config):
     epochs = config['training']['epochs']
 
     for epoch in range(epochs):
+        epoch_loss = 0
+        samples = 0
+
         for X_batch, Y_batch in loader:
             optimizer.zero_grad()
             pred = model(X_batch)
             loss = loss_func(pred, Y_batch)
             loss.backward()
             optimizer.step()
-            history.append(loss.item())
+
+            epoch_loss += loss.item() * len(X_batch)
+            samples += len(X_batch)
+
+        history.append(epoch_loss / samples)
     return history

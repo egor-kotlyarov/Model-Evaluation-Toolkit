@@ -28,4 +28,4 @@ parameters = true
 [output]
 directory = "results/xor"
 plots = true
-log_scale = true
+log_scale = false

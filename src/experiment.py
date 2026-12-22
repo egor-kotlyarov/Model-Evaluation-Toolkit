@@ -28,8 +28,8 @@ def load_experiment(path):
     data = parse(path)
     validate(data, EXPERIMENT_SCHEMA)
     seed = data.get('reproducibility', {}).get('seed')
-    if seed == None:
-        torch.manual_seed()
+    if seed is not None:
+        torch.manual_seed(seed)
     
     models = {}
 

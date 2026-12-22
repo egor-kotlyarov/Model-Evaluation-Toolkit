@@ -1,22 +1,17 @@
 import torch
 import optparse
+from pathlib import Path
 import matplotlib.pyplot as plt
-from trainer import get_loss, get_optimizer, train
+from trainer import get_loss, train
 from experiment import load_experiment
-from schemas import EXPERIMENT_SCHEMA
-from parse import parse, validate
 
 def main(path):
-    data = parse(path)
-    validate(data, EXPERIMENT_SCHEMA)
-
     config, models, X, Y = load_experiment(path)
     loss = get_loss(config)
     history = {}
 
 
     for name, model in models.items():
-        optimizer = get_optimizer(model, config)
         history[name] = train(model, X, Y, config)
 
     x = torch.arange(config['training']['epochs'])
@@ -25,14 +20,16 @@ def main(path):
     plt.xlabel("Epoch")
     plt.ylabel(f"{loss.__class__.__name__}")
     plt.grid(alpha=0.3)
-    plt.legend()
     for key, h in history.items():
         plt.plot(x, history[key], label=f"Model {key}")
     plt.legend()
-    log_scale = config['experiment'].get('output', {}).get('log_scale', False)
+    log_scale = config.get('output', {}).get('log_scale', False)
     if log_scale:
         plt.yscale("log")
-    plt.savefig("results/xor/convergence.png", dpi=300, bbox_inches="tight")
+
+    directory = f"{config.get('output', {}).get('directory', 'results')}/convergence.png"
+    Path(directory).mkdir(parents=True, exist_ok=True)
+    plt.savefig(directory , dpi=300, bbox_inches="tight")
     plt.show()
 
 
