@@ -1,4 +1,5 @@
 import sys
+import time
 import torch
 import torch.nn as nn
 from torch.utils.data import TensorDataset, DataLoader
@@ -31,7 +32,11 @@ def get_loss(config):
     return loss
 
 def train(model, X, Y, config):
-    history = []
+    start_time = time.perf_counter()
+    history = {'loss': [], 'epoch_time': []}
+
+    model.train()
+
     batch_size = config['training'].get('batch_size', 128)
     dataset = TensorDataset(X, Y)
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
@@ -42,6 +47,8 @@ def train(model, X, Y, config):
     epochs = config['training']['epochs']
 
     for epoch in range(epochs):
+        start = time.perf_counter()
+
         epoch_loss = 0
         samples = 0
 
@@ -55,5 +62,10 @@ def train(model, X, Y, config):
             epoch_loss += loss.item() * len(X_batch)
             samples += len(X_batch)
 
-        history.append(epoch_loss / samples)
-    return history
+        elapsed = time.perf_counter() - start
+
+        history['epoch_time'].append(elapsed)
+        history['loss'].append(epoch_loss / samples)
+
+    training_time = time.perf_counter() - start_time
+    return history, training_time
