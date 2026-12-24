@@ -1,0 +1,33 @@
+[experiment]
+name = "Circle: Training Convergence"
+models = [
+    "models/circle-a.toml",
+    "models/circle-b.toml",
+    "models/circle-c.toml",
+    "models/circle-d.toml",
+    "models/circle-e.toml",
+    "models/circle-f.toml"
+]
+dataset = "datasets/circle.toml"
+
+[training]
+epochs = 500
+batch_size = 32
+learning_rate = 0.01
+optimizer = "sgd"
+loss = "mse"
+
+[reproducibility]
+seed = 42
+
+[metrics]
+accuracy = true
+mse = true
+mae = true
+training_time = true
+parameters = true
+
+[output]
+directory = "results/circle"
+plots = true
+log_scale = false

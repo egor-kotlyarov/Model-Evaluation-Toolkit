@@ -1,0 +1,36 @@
+[model]
+name = "Circle-F"
+version = "1.0.0"
+
+[input]
+shape = [2]
+
+[dimensions]
+hidden_1 = 128
+hidden_2 = 256
+hidden_3 = 128
+
+[[layers]]
+type = "linear"
+out = "$hidden_1"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = "$hidden_2"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = "$hidden_3"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = 1

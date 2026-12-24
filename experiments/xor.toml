@@ -1,10 +1,10 @@
 [experiment]
 name = "XOR: Training Convergence"
 models = [
-    "models/xor-a.toml",
-    "models/xor-b.toml",
+    "models/xor-d.toml",
     "models/xor-c.toml",
-    "models/xor-d.toml"
+    "models/xor-b.toml",
+    "models/xor-a.toml"
 ]
 dataset = "datasets/xor.toml"
 

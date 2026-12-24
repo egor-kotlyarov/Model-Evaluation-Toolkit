@@ -1,0 +1,20 @@
+[model]
+name = "Circle-C"
+version = "1.0.0"
+
+[input]
+shape = [2]
+
+[dimensions]
+hidden_1 = 32
+
+[[layers]]
+type = "linear"
+out = "$hidden_1"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = 1

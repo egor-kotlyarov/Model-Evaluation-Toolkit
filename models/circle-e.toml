@@ -1,0 +1,36 @@
+[model]
+name = "Circle-E"
+version = "1.0.0"
+
+[input]
+shape = [2]
+
+[dimensions]
+hidden_1 = 32
+hidden_2 = 64
+hidden_3 = 32
+
+[[layers]]
+type = "linear"
+out = "$hidden_1"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = "$hidden_2"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = "$hidden_3"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = 1

@@ -1,0 +1,28 @@
+[model]
+name = "Circle-D"
+version = "1.0.0"
+
+[input]
+shape = [2]
+
+[dimensions]
+hidden_1 = 16
+hidden_2 = 16
+
+[[layers]]
+type = "linear"
+out = "$hidden_1"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = "$hidden_2"
+
+[[layers]]
+type = "relu"
+
+[[layers]]
+type = "linear"
+out = 1

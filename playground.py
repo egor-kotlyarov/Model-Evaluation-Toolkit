@@ -2,10 +2,13 @@ import torch
 import torch.nn as nn
 
 
-w = torch.tensor(2.0, requires_grad=True)
+model = nn.Sequential(
+    nn.Linear(2, 4)
+)
 
-loss = (w - 3) ** 2
+num = 0
+for name, param in model.named_parameters():
+    num += param.numel()
+    print(name, param.shape, param.numel())
 
-loss.backward()
-
-print(w.grad)
+print(num)
