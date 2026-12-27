@@ -1,6 +1,7 @@
 from itertools import accumulate
 import optparse
 from pathlib import Path
+from report import save_history
 import matplotlib.pyplot as plt
 from metrics import model_info, benchmark_inference
 from trainer import get_loss, train
@@ -96,6 +97,8 @@ def main(path):
 
     if not config.get('output', {}).get('plots', True):
         return
+
+    save_history(history, directory)
 
     epochs = range(1, config['training']['epochs'] + 1)
     fig, axes = plt.subplots(2, 2, figsize=(16, 10), layout='constrained')

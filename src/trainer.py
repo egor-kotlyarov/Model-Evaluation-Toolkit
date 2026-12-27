@@ -111,13 +111,12 @@ def train(model, dataset, config):
             best_epoch = epoch + 1
             best_weights = copy.deepcopy(model.state_dict())
 
-
+        history_loss['best_loss'] = best_loss
+        history_loss['best_epoch'] = best_epoch
         history_loss['train'].append(epoch_loss / samples)
         history_loss['validate'].append(validate_loss)
         history_time['train'].append(elapsed)
         history_time['validate'].append(validate_elapsed)
-        history_time['best_loss'] = best_loss
-        history_time['best_epoch'] = best_epoch
 
     if best_weights is None:
         sys.exit("error: No valid checkpoint found during training")
