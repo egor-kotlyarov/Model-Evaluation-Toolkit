@@ -32,9 +32,6 @@ def get_loss(config):
     return loss
 
 def train(model, X, Y, config):
-    start_time = time.perf_counter()
-    history = {'loss': [], 'epoch_time': []}
-
     model.train()
 
     batch_size = config['training'].get('batch_size', 128)
@@ -46,6 +43,11 @@ def train(model, X, Y, config):
 
     epochs = config['training']['epochs']
 
+    warmup(model, loader, loss_func)
+
+    start_time = time.perf_counter()
+    history = {'loss': [], 'epoch_time': []}
+    
     for epoch in range(epochs):
         start = time.perf_counter()
 
@@ -69,3 +71,12 @@ def train(model, X, Y, config):
 
     training_time = time.perf_counter() - start_time
     return history, training_time
+
+def warmup(model, loader, loss_func):
+    model.train()
+    for X_batch, Y_batch in loader:
+            model.zero_grad()
+            pred = model(X_batch)
+            loss = loss_func(pred, Y_batch)
+            loss.backward()
+    model.zero_grad()

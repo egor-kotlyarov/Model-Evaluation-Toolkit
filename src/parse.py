@@ -6,7 +6,7 @@ def parse(path):
         with open(path, 'rb') as f:
             data = tomllib.load(f)
     except FileNotFoundError:
-        sys.exit("error: File not found")
+        sys.exit(f"error: File not found: {path}")
     except tomllib.TOMLDecodeError as e:
         sys.exit(f"error: {e}")
 

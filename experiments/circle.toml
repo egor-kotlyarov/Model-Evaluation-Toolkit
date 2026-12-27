@@ -17,6 +17,11 @@ learning_rate = 0.01
 optimizer = "sgd"
 loss = "mse"
 
+[inference]
+batch_size = 32
+warmup = 10
+iterations = 100
+
 [reproducibility]
 seed = 42
 

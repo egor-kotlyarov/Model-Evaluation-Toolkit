@@ -2,22 +2,61 @@ import torch
 import optparse
 from pathlib import Path
 import matplotlib.pyplot as plt
-from metrics import model_info
+from metrics import model_info, benchmark_inference
 from trainer import get_loss, train
 from experiment import load_experiment
 
 def main(path):
     config, models, X, Y = load_experiment(path)
     loss = get_loss(config)
+
     history = {}
+    inference_results = {}
+
+    inference_config = config.get('inference', {})
+    batch_size = inference_config.get('batch_size', 1)
+
+    if batch_size > len(X):
+        print(f"warning: Inference batch size ({len(X)}) exceeds dataset size ({batch_size}). Using {batch_size} samples instead.")
+        batch_size = len(X)
+
+    print(f"{'Model':<12} {'Parameters':>12} {'Trainable':>12} {'Memory (MiB)':>15} {'Training (s)':>15}")
+    print("-" * 70)
 
     for name, model in models.items():
         h, training_time = train(model, X, Y, config)
         history[name] = h
 
+        results = benchmark_inference(model, X[:batch_size], config)
+        inference_results[name] = results
+
         info = model_info(model)
-        
-        print(f"{name} | parameters: {info['parameters']} | trainable parameters: {info['trainable_parameters']} | parameter memory: {info['parameter_memory'] / 1024**2:.6f} MiB | training time: {training_time:.8f} s")
+
+        print(
+            f"{name:<12} "
+            f"{info['parameters']:>12,} "
+            f"{info['trainable_parameters']:>12,} "
+            f"{info['parameter_memory'] / 1024**2:>15.6f} "
+            f"{training_time:>15.6f}"
+        )
+    print(f"\nInference benchmark (batch size: {batch_size})\n")
+    print(
+        f"{'Model':<14}"
+        f"{'Mean (μs)':>14}"
+        f"{'Median (μs)':>14}"
+        f"{'P95 (μs)':>14}"
+        f"{'Samples/s':>16}"
+    )
+    print("-" * 72)
+
+    for name, result in inference_results.items():
+        print(
+            f"{name:<14}"
+            f"{result['mean_latency'] * 1e6:>14.2f}"
+            f"{result['median_latency'] * 1e6:>14.2f}"
+            f"{result['p95_latency'] * 1e6:>14.2f}"
+            f"{result['throughput']:>16,.0f}"
+        )
 
     x = torch.arange(1, config['training']['epochs'] + 1)
 

@@ -23,6 +23,11 @@ EXPERIMENT_SCHEMA = {
         '@optimizer': str,
         '@loss': str
     },
+    '@inference': {
+        '@batch_size': int,
+        '@warmup': int,
+        '@iterations': int
+    },
     '@reproducibility': {
         '@seed': int
     },
@@ -31,7 +36,8 @@ EXPERIMENT_SCHEMA = {
         '@mse': bool,
         '@mae': bool,
         '@training_time': bool,
-        '@parameters': bool
+        '@parameters': bool,
+        '@target_loss': float
     },
     '@output': {
         '@directory': str,
