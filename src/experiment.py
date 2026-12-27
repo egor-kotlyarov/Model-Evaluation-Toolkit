@@ -18,13 +18,27 @@ def load_model(path):
 def load_dataset(path):
     data = parse(path)
     validate(data, DATASET_SCHEMA)
-    X = torch.tensor(data['data']['X'], dtype=torch.float32)
-    Y = torch.tensor(data['data']['Y'], dtype=torch.float32)
-    if len(X) == 0 or len(Y) == 0:
-        sys.exit("error: Dataset cannot be empty")
-    if len(X) != len(Y):
+
+    X_train = torch.tensor(data['data']['X_train'], dtype=torch.float32)
+    Y_train = torch.tensor(data['data']['Y_train'], dtype=torch.float32)
+    X_validate = torch.tensor(data['data']['X_validate'], dtype=torch.float32)
+    Y_validate = torch.tensor(data['data']['Y_validate'], dtype=torch.float32)
+    X_test = torch.tensor(data['data']['X_test'], dtype=torch.float32)
+    Y_test = torch.tensor(data['data']['Y_test'], dtype=torch.float32)
+
+    if len(X_train) == 0 or len(Y_train) == 0:
+        sys.exit("error: Train dataset cannot be empty")
+    if len(X_validate) == 0 or len(Y_validate) == 0:
+        sys.exit("error: Validate dataset cannot be empty")
+    if len(X_test) == 0 or len(Y_test) == 0:
+        sys.exit("error: Test dataset cannot be empty")
+    if len(X_train) != len(Y_train) or len(X_validate) != len(Y_validate) or len(X_test) != len(Y_test):
         sys.exit("error: X and Y must have the same number of samples")
-    return X, Y
+    return {
+        'train': (X_train, Y_train),
+        'validate': (X_validate, Y_validate),
+        'test': (X_test, Y_test)
+    }
 
 def load_experiment(path):
     data = parse(path)
@@ -76,6 +90,6 @@ def load_experiment(path):
             sys.exit(f"error: Duplicate model name '{model_name}'")
         models[model_name] = model
 
-    X, Y = load_dataset(data['experiment']['dataset'])
+    dataset = load_dataset(data['experiment']['dataset'])
 
-    return data, models, X, Y
+    return data, models, dataset

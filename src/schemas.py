@@ -52,7 +52,11 @@ DATASET_SCHEMA = {
         'task': str
     },
     'data': {
-        'X': list,
-        'Y': list
+        'X_train': list,
+        'Y_train': list,
+        'X_validate': list,
+        'Y_validate': list,
+        'X_test': list,
+        'Y_test': list
     }
 }

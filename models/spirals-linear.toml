@@ -1,0 +1,10 @@
+[model]
+name = "Spiral-Linear"
+version = "1.0.0"
+
+[input]
+shape = [2]
+
+[[layers]]
+type = "linear"
+out = 1

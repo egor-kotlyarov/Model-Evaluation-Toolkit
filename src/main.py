@@ -1,4 +1,4 @@
-import torch
+from itertools import accumulate
 import optparse
 from pathlib import Path
 import matplotlib.pyplot as plt
@@ -7,7 +7,7 @@ from trainer import get_loss, train
 from experiment import load_experiment
 
 def main(path):
-    config, models, X, Y = load_experiment(path)
+    config, models, dataset = load_experiment(path)
     loss = get_loss(config)
 
     history = {}
@@ -16,85 +16,127 @@ def main(path):
     inference_config = config.get('inference', {})
     batch_size = inference_config.get('batch_size', 1)
 
-    if batch_size > len(X):
-        print(f"warning: Inference batch size ({len(X)}) exceeds dataset size ({batch_size}). Using {batch_size} samples instead.")
-        batch_size = len(X)
+    X_validate, _ = dataset['validate']
+    if batch_size > len(X_validate):
+        print(f"warning: Inference batch size ({batch_size}) exceeds validation size ({len(X_validate)}). Using {len(X_validate)} samples instead.")
+        batch_size = len(X_validate)
 
-    print(f"{'Model':<12} {'Parameters':>12} {'Trainable':>12} {'Memory (MiB)':>15} {'Training (s)':>15}")
-    print("-" * 70)
+    width = max(14, max(len(name) for name in models))
+
+    print("\nTraining\n")
+    print(
+        f"{'Model':<{width}}"
+        f"{'Parameters':>14}"
+        f"{'Trainable':>14}"
+        f"{'Memory (MiB)':>16}"
+        f"{'Training (s)':>16}"
+    )
+    print("-" * (width + 60))
 
     for name, model in models.items():
-        h, training_time = train(model, X, Y, config)
-        history[name] = h
+        loss_history, time_history = train(model, dataset, config)
+        history[name] = {
+            'loss': loss_history,
+            'time': time_history
+        }
 
-        results = benchmark_inference(model, X[:batch_size], config)
+        results = benchmark_inference(model, X_validate[:batch_size], config)
         inference_results[name] = results
 
         info = model_info(model)
 
         print(
-            f"{name:<12} "
-            f"{info['parameters']:>12,} "
-            f"{info['trainable_parameters']:>12,} "
-            f"{info['parameter_memory'] / 1024**2:>15.6f} "
-            f"{training_time:>15.6f}"
+            f"{name:<{width}}"
+            f"{info['parameters']:>14,}"
+            f"{info['trainable_parameters']:>14,}"
+            f"{info['parameter_memory'] / 1024**2:>16.6f}"
+            f"{sum(time_history['train']):>16.6f}"
         )
+
+    print("\nEvaluation\n")
+    print(
+        f"{'Model':<{width}}"
+        f"{'Best Epoch':>14}"
+        f"{'Train Loss':>14}"
+        f"{'Val Loss':>14}"
+        f"{'Test Loss':>14}"
+    )
+    print("-" * (width + 56))
+
+    for name, h in history.items():
+        losses = h['loss']
+        epoch = losses['best_epoch']
+
+        print(
+            f"{name:<{width}}"
+            f"{epoch:>14}"
+            f"{losses['train'][epoch - 1]:>14.6f}"
+            f"{losses['best_loss']:>14.6f}"
+            f"{losses['test']:>14.6f}"
+        )
+
     print(f"\nInference benchmark (batch size: {batch_size})\n")
     print(
-        f"{'Model':<14}"
+        f"{'Model':<{width}}"
         f"{'Mean (μs)':>14}"
         f"{'Median (μs)':>14}"
         f"{'P95 (μs)':>14}"
         f"{'Samples/s':>16}"
     )
-    print("-" * 72)
+    print("-" * (width + 58))
 
     for name, result in inference_results.items():
         print(
-            f"{name:<14}"
+            f"{name:<{width}}"
             f"{result['mean_latency'] * 1e6:>14.2f}"
             f"{result['median_latency'] * 1e6:>14.2f}"
             f"{result['p95_latency'] * 1e6:>14.2f}"
             f"{result['throughput']:>16,.0f}"
         )
 
-    x = torch.arange(1, config['training']['epochs'] + 1)
+    if not config.get('output', {}).get('plots', True):
+        return
 
-    fig, (ax_loss, ax_time, ax_loss_time) = plt.subplots(3, 1, figsize=(8, 9))
-    for key, h in history.items():
-        cumulative_time = torch.tensor(h['epoch_time'], dtype=torch.float64).cumsum(dim=0)
-        
-        ax_loss.plot(x, h['loss'], label=f"Model {key}")
-        ax_time.plot(x, h['epoch_time'], label=f"Model {key}")
-        ax_loss_time.plot(cumulative_time, h['loss'], label=f"Model {key}")
+    epochs = range(1, config['training']['epochs'] + 1)
+    fig, axes = plt.subplots(2, 2, figsize=(16, 10), layout='constrained')
+    fig.get_layout_engine().set(w_pad=0.04, h_pad=0.04, wspace=0.01, hspace=0.01)
+    ax_train, ax_validate, ax_time, ax_loss_time = axes.flat
+    fig.suptitle(config['experiment']['name'], fontsize=14)
 
-    ax_loss.set_title(config['experiment']['name'])
-    ax_loss.set_xlabel("Epoch")
-    ax_loss.set_ylabel(loss.__class__.__name__)
-    ax_loss.grid(alpha=0.3)
-    ax_loss.legend()
+    for name, h in history.items():
+        epoch_time = h['time']['train']
+        cumulative_time = list(accumulate(epoch_time))
 
-    ax_loss_time.set_xlabel("Cumulative time, s")
-    ax_loss_time.set_ylabel(loss.__class__.__name__)
-    ax_loss_time.grid(alpha=0.3)
-    ax_loss_time.legend()
+        ax_train.plot(epochs, h['loss']['train'], label=name)
+        ax_validate.plot(epochs, h['loss']['validate'], label=name)
+        ax_time.plot(epochs, epoch_time, label=name)
+        ax_loss_time.plot(cumulative_time, h['loss']['validate'], label=name)
 
-    log_scale = config.get('output', {}).get('log_scale', False)
-    if log_scale:
-        ax_loss.set_yscale("log")
-        ax_loss_time.set_yscale("log")
+    ax_train.set_title("Training loss", fontsize=12, pad=3)
+    ax_validate.set_title("Validation loss", fontsize=12, pad=3)
+    ax_time.set_title("Training time per epoch", fontsize=12, pad=3)
+    ax_loss_time.set_title("Validation loss over time", fontsize=12, pad=3)
 
-    ax_time.set_xlabel("Epoch")
-    ax_time.set_ylabel("Epoch time, s")
+    for ax in (ax_train, ax_validate, ax_loss_time):
+        ax.set_ylabel(loss.__class__.__name__, fontsize=10, labelpad=2)
+        if config.get('output', {}).get('log_scale', False):
+            ax.set_yscale("log")
+
+    for ax in (ax_train, ax_validate, ax_time):
+        ax.set_xlabel("Epoch", fontsize=10, labelpad=2)
+    ax_loss_time.set_xlabel("Cumulative training time, s", fontsize=10, labelpad=2)
+    ax_time.set_ylabel("Epoch time, s", fontsize=10, labelpad=2)
     ax_time.set_yscale("log")
-    ax_time.grid(alpha=0.3)
-    ax_time.legend()
 
-    fig.tight_layout()
+    for ax in axes.flat:
+        ax.margins(x=0.015)
+        ax.grid(alpha=0.3)
+        ax.tick_params(labelsize=9, pad=2)
+        ax.legend(loc='best', fontsize=8, handlelength=1.5, labelspacing=0.2, borderpad=0.35)
 
-    directory = config.get('output', {}).get('directory', 'results')
-    Path(directory).mkdir(parents=True, exist_ok=True)
-    plt.savefig(f'{directory}/convergence.png', dpi=300, bbox_inches="tight")
+    directory = Path(config.get('output', {}).get('directory', 'results'))
+    directory.mkdir(parents=True, exist_ok=True)
+    fig.savefig(directory / 'convergence.png', dpi=300)
     plt.show()
 
 

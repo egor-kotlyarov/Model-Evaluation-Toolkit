@@ -1,16 +1,13 @@
 [model]
-name = "Circle-A"
+name = "Spiral-Wide"
 version = "1.0.0"
 
 [input]
 shape = [2]
 
-[dimensions]
-hidden_1 = 2
-
 [[layers]]
 type = "linear"
-out = "$hidden_1"
+out = 128
 
 [[layers]]
 type = "relu"

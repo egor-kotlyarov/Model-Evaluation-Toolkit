@@ -1,0 +1,2 @@
+Model Evaluation Toolkit(MET) is a CLI toolkit for researchers. It helps to evaluate efficiency of models or new architectures and compare them.
+You prepare TOML files containing models, dataset separated into three parts(training dataset, validation dataset and test dataset) and a file containing experiment settings. After this MET will show you a wide range of metrics including memory usage, device usage, number of parameters for every model and loss curves.

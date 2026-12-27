@@ -1,0 +1,30 @@
+[experiment]
+name = "Noisy Spirals"
+dataset = "datasets/spirals.toml"
+models = [
+    "models/spirals-linear.toml",
+    "models/spirals-small.toml",
+    "models/spirals-wide.toml",
+    "models/spirals-deep.toml",
+    "models/spirals-large.toml",
+]
+
+[training]
+epochs = 300
+batch_size = 64
+learning_rate = 0.003
+optimizer = "adam"
+loss = "bce"
+
+[reproducibility]
+seed = 42
+
+[inference]
+batch_size = 32
+warmup = 10
+iterations = 100
+
+[output]
+directory = "results/spirals"
+plots = true
+log_scale = false
