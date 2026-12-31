@@ -1,7 +1,7 @@
 from itertools import accumulate
 import optparse
 from pathlib import Path
-from report import save_history
+from report import save_history, save_metrics
 import matplotlib.pyplot as plt
 from metrics import model_info, benchmark_inference
 from trainer import get_loss, train
@@ -12,6 +12,7 @@ def main(path):
     loss = get_loss(config)
 
     history = {}
+    models_info = {}
     inference_results = {}
 
     inference_config = config.get('inference', {})
@@ -45,6 +46,7 @@ def main(path):
         inference_results[name] = results
 
         info = model_info(model)
+        models_info[name] = info
 
         print(
             f"{name:<{width}}"
@@ -95,10 +97,14 @@ def main(path):
             f"{result['throughput']:>16,.0f}"
         )
 
-    if not config.get('output', {}).get('plots', True):
-        return
+    directory = Path(config.get('output', {}).get('directory', 'results'))
+    directory.mkdir(parents=True, exist_ok=True)
 
     save_history(history, directory)
+    save_metrics(history, models_info, inference_results, directory)
+
+    if not config.get('output', {}).get('plots', True):
+        return
 
     epochs = range(1, config['training']['epochs'] + 1)
     fig, axes = plt.subplots(2, 2, figsize=(16, 10), layout='constrained')
@@ -137,8 +143,6 @@ def main(path):
         ax.tick_params(labelsize=9, pad=2)
         ax.legend(loc='best', fontsize=8, handlelength=1.5, labelspacing=0.2, borderpad=0.35)
 
-    directory = Path(config.get('output', {}).get('directory', 'results'))
-    directory.mkdir(parents=True, exist_ok=True)
     fig.savefig(directory / 'convergence.png', dpi=300)
     plt.show()
 
