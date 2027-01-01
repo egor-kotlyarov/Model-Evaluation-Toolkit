@@ -1,7 +1,7 @@
 from itertools import accumulate
 import optparse
 from pathlib import Path
-from report import save_history, save_metrics
+from report import save_history, save_metrics, save_config, gen_report
 import matplotlib.pyplot as plt
 from metrics import model_info, benchmark_inference
 from trainer import get_loss, train
@@ -102,6 +102,8 @@ def main(path):
 
     save_history(history, directory)
     save_metrics(history, models_info, inference_results, directory)
+    save_config(path, directory)
+    gen_report(config, directory)
 
     if not config.get('output', {}).get('plots', True):
         return
@@ -144,7 +146,7 @@ def main(path):
         ax.legend(loc='best', fontsize=8, handlelength=1.5, labelspacing=0.2, borderpad=0.35)
 
     fig.savefig(directory / 'convergence.png', dpi=300)
-    plt.show()
+    #plt.show()
 
 
 if __name__ == '__main__':
