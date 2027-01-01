@@ -1,0 +1,10 @@
+cff-version: "1.2.0"
+message: "If you use MET in your research, please cite the software using these details."
+type: software
+title: "Model Evaluation Toolkit (MET)"
+authors:
+  - family-names: "Kotlyarov"
+    given-names: "Egor"
+repository-code: "https://github.com/egor-kotlyarov/Model-Evaluation-Toolkit"
+url: "https://github.com/egor-kotlyarov/Model-Evaluation-Toolkit"
+license: MIT
