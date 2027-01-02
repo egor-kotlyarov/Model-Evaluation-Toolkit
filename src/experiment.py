@@ -19,6 +19,10 @@ def load_dataset(path):
     data = parse(path)
     validate(data, DATASET_SCHEMA)
 
+    task = data['dataset']['task']
+    if task not in ('binary_classification', 'regression'):
+        sys.exit(f"error: Unknown dataset task '{task}'. Expected binary_classification or regression")
+
     X_train = torch.tensor(data['data']['X_train'], dtype=torch.float32)
     Y_train = torch.tensor(data['data']['Y_train'], dtype=torch.float32)
     X_validate = torch.tensor(data['data']['X_validate'], dtype=torch.float32)
@@ -35,6 +39,8 @@ def load_dataset(path):
     if len(X_train) != len(Y_train) or len(X_validate) != len(Y_validate) or len(X_test) != len(Y_test):
         sys.exit("error: X and Y must have the same number of samples")
     return {
+        'name': data['dataset']['name'],
+        'task': task,
         'train': (X_train, Y_train),
         'validate': (X_validate, Y_validate),
         'test': (X_test, Y_test)
@@ -91,5 +97,8 @@ def load_experiment(path):
         models[model_name] = model
 
     dataset = load_dataset(data['experiment']['dataset'])
+
+    if data.get('metrics', {}).get('accuracy', False) and dataset['task'] != 'binary_classification':
+        sys.exit("error: Accuracy requires binary classification")
 
     return data, models, dataset

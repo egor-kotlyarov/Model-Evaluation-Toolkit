@@ -35,3 +35,20 @@ def test_benchmark_excludes_warmup_and_restores_mode(monkeypatch, training):
     assert result == pytest.approx({
         'mean_latency': 2, 'median_latency': 2, 'p95_latency': 2.9, 'throughput': 2,
     })
+
+
+def test_binary_accuracy_includes_zero_as_positive():
+    import torch
+    from metrics import METRICS
+
+    logits = torch.tensor([[0.0], [-1.0], [0.2], [4.0]])
+    targets = torch.tensor([[1.0], [0.0], [0.0], [1.0]])
+    assert METRICS['accuracy'](logits, targets).item() == 0.75
+
+
+def test_accuracy_rejects_broadcasting():
+    import torch
+    from metrics import accuracy
+
+    with pytest.raises(ValueError, match='same shape'):
+        accuracy(torch.ones(3, 1), torch.ones(3))

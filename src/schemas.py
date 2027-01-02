@@ -34,14 +34,12 @@ EXPERIMENT_SCHEMA = {
     '@metrics': {
         '@accuracy': bool,
         '@mse': bool,
-        '@mae': bool,
-        '@training_time': bool,
-        '@parameters': bool,
-        '@target_loss': float
+        '@mae': bool
     },
     '@output': {
         '@directory': str,
         '@plots': bool,
+        '@show_plots': bool,
         '@log_scale': bool
     }
 }

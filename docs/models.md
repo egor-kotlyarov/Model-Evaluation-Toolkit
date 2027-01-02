@@ -33,6 +33,10 @@ Add the path to `experiment.models` in your [experiment file](experiments.md). G
 
 ## Fields
 
+`[model]`, `[input]` and at least one `[[layers]]` entry are required. Each double-bracket header starts a new layer. Put `type`, `out` and `bias` inside the layer they describe. Only `linear` accepts `out` and `bias`.
+
+The example uses `[dimensions]` to name the hidden width. To omit that section, replace `out = "$width"` with `out = 32`. To disable the bias for just that layer, add `bias = false` below its `out` line.
+
 | Field | Type | Meaning |
 |:---|:---|:---|
 | `model.name` | String | Unique name within the experiment |

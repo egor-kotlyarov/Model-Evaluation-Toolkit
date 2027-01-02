@@ -123,3 +123,23 @@ def test_cli_without_plots(experiment):
     for filename, count in [('metrics.csv', 1), ('history.csv', 2)]:
         with (out / filename).open(newline='') as f:
             assert [row['model'] for row in csv.DictReader(f)] == ['Tiny'] * count
+
+
+@pytest.mark.parametrize('task', ['regression', 'binary_classification'])
+def test_dataset_metadata(experiment, task):
+    from experiment import load_dataset
+
+    path = experiment.parent / 'data.toml'
+    path.write_text(path.read_text().replace('regression', task))
+    dataset = load_dataset(path)
+    assert dataset['name'] == 'Toy'
+    assert dataset['task'] == task
+
+
+def test_unknown_dataset_task(experiment):
+    from experiment import load_dataset
+
+    path = experiment.parent / 'data.toml'
+    path.write_text(path.read_text().replace('regression', 'unknown'))
+    with pytest.raises(SystemExit, match="Unknown dataset task 'unknown'"):
+        load_dataset(path)

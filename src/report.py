@@ -18,12 +18,15 @@ def save_metrics(history, models_info, inference_results, directory):
     with open(f"{directory}/metrics.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
 
+        first = next(iter(history.values()), {})
+        metric_names = list(first.get('loss', {}).get('metrics', {}))
+
         writer.writerow([
             'model', 'parameters', 'trainable_parameters',
             'parameter_memory', 'training_time', 'best_epoch',
             'train_loss', 'validation_loss', 'test_loss',
             'mean_latency', 'median_latency', 'p95_latency',
-            'throughput'
+            'throughput', *metric_names
         ])
 
         for name, h in history.items():
@@ -46,7 +49,8 @@ def save_metrics(history, models_info, inference_results, directory):
                 inference['mean_latency'],
                 inference['median_latency'],
                 inference['p95_latency'],
-                inference['throughput']
+                inference['throughput'],
+                *[loss_info['metrics'][key] for key in metric_names]
             ])
 
 def save_config(path, directory):
@@ -96,8 +100,11 @@ def gen_report(config, directory):
 
         f.write("\n")
         f.write("### Evaluation\n\n")
-        f.write("| Model | Best epoch | Train loss | Validation loss | Test loss |\n")
-        f.write("|:---|---:|---:|---:|---:|\n")
+        metric_names = [key for key in ('accuracy', 'mse', 'mae') if metrics and key in metrics[0]]
+        f.write("| Model | Best epoch | Train loss | Validation loss | Test loss |")
+        for key in metric_names:
+            f.write(f" {key.upper()} |")
+        f.write("\n|:---|---:|---:|---:|---:|" + "---:|" * len(metric_names) + "\n")
 
         for model in metrics:
             f.write(
@@ -105,8 +112,11 @@ def gen_report(config, directory):
                 f"| {model['best_epoch']} "
                 f"| {float(model['train_loss']):.6f} "
                 f"| {float(model['validation_loss']):.6f} "
-                f"| {float(model['test_loss']):.6f} |\n"
+                f"| {float(model['test_loss']):.6f} |"
             )
+            for key in metric_names:
+                f.write(f" {float(model[key]):.6f} |")
+            f.write("\n")
 
         f.write("\nThe best epoch has the lowest validation loss. "
                 "Train loss is the average during that epoch. "

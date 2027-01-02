@@ -24,7 +24,13 @@ batch_size = 32
 warmup = 10
 iterations = 100
 
+[metrics]
+accuracy = true
+mse = true
+mae = false
+
 [output]
 directory = "results/spirals"
 plots = true
 log_scale = false
+show_plots = false

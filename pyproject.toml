@@ -1,7 +1,7 @@
 [project]
 name = "met"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "A command-line toolkit for training, evaluating, and benchmarking PyTorch models using TOML-based experiment configurations."
 requires-python = ">=3.14"
 dependencies = [
     "matplotlib>=3.11.2",

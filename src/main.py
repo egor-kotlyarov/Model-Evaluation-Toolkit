@@ -56,15 +56,20 @@ def main(path):
             f"{sum(time_history['train']):>16.6f}"
         )
 
+    metric_names = [key for key in ('accuracy', 'mse', 'mae') if config.get('metrics', {}).get(key, False)]
     print("\nEvaluation\n")
     print(
         f"{'Model':<{width}}"
         f"{'Best Epoch':>14}"
         f"{'Train Loss':>14}"
         f"{'Val Loss':>14}"
-        f"{'Test Loss':>14}"
+        f"{'Test Loss':>14}",
+        end=""
     )
-    print("-" * (width + 56))
+    for key in metric_names:
+        print(f"{key.upper():>14}", end="")
+    print()
+    print("-" * (width + 56 + 14 * len(metric_names)))
 
     for name, h in history.items():
         losses = h['loss']
@@ -75,8 +80,12 @@ def main(path):
             f"{epoch:>14}"
             f"{losses['train'][epoch - 1]:>14.6f}"
             f"{losses['best_loss']:>14.6f}"
-            f"{losses['test']:>14.6f}"
+            f"{losses['test']:>14.6f}",
+            end=""
         )
+        for key in metric_names:
+            print(f"{losses['metrics'][key]:>14.6f}", end="")
+        print()
 
     print(f"\nInference benchmark (batch size: {batch_size})\n")
     print(
@@ -146,7 +155,8 @@ def main(path):
         ax.legend(loc='best', fontsize=8, handlelength=1.5, labelspacing=0.2, borderpad=0.35)
 
     fig.savefig(directory / 'convergence.png', dpi=300)
-    #plt.show()
+    if config.get('output', {}).get('show_plots', True):
+        plt.show()
 
 
 if __name__ == '__main__':

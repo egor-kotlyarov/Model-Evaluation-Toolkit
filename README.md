@@ -30,13 +30,13 @@ uv sync --locked
 uv run src/main.py -p experiments/spirals.toml
 ```
 
-Run commands from the repository root. MET prints training, evaluation and inference tables, saves the results to `results/spirals/` and opens a plot window. To run without plots, set `plots = false` under `[output]`.
+Run commands from the repository root. MET prints training, evaluation and inference tables, writes the reports and saves `results/spirals/convergence.png`. This example sets `show_plots = false` to keep the plot window closed.
 
 Start with `report.md` for a summary. Use `metrics.csv` to compare models and `history.csv` to inspect individual epochs. MET also saves the experiment TOML and, when enabled, `convergence.png`. **Running the same configuration again overwrites files in the output directory.**
 
 ## Noisy Spirals
 
-The [example experiment](experiments/spirals.toml) compares five networks on 1,200 points from two noisy spirals. Each model trains for 300 epochs with Adam, a learning rate of 0.003 and batches of 64. Lower binary cross-entropy is better.
+The [example experiment](experiments/spirals.toml) compares five networks on 1,200 points from two noisy spirals. Each model trains for 300 epochs with Adam, a learning rate of 0.003 and batches of 64. Lower binary cross-entropy is better. The example also reports test accuracy and MSE. To include MAE, change `mae` to `true` in the existing `[metrics]` block.
 
 | Model | Parameters | Best epoch | Validation loss | Test loss | Median latency per batch |
 |:---|---:|---:|---:|---:|---:|
@@ -52,6 +52,10 @@ In this run, [Spiral-Deep](models/spirals-deep.toml) came within 0.003 validatio
 
 ## Run your own comparison
 
+For a first experiment, follow the [three-file walkthrough](docs/experiments.md#your-first-experiment). It includes a complete model, a small dataset and a run configuration you can copy directly.
+
+To compare two widths on the existing Noisy Spirals split instead:
+
 1. Copy [a model](models/spirals-deep.toml) into `models/`. Change its name and try a different hidden width.
 2. Copy [the experiment](experiments/spirals.toml) to `experiments/width.toml`. List the original and modified model paths in `experiment.models`.
 3. Set `output.directory` to `"results/width"` and run `uv run src/main.py -p experiments/width.toml`.
@@ -64,7 +68,7 @@ Use validation loss to choose an architecture. Reserve test loss for reporting t
 |:---|:---|
 | [Models](docs/models.md) | Layer options, input shapes and shared dimensions |
 | [Datasets](docs/datasets.md) | Split format, labels and tensor shapes |
-| [Experiments](docs/experiments.md) | CLI, training defaults, inference and output settings |
+| [Experiments](docs/experiments.md) | Complete example, required fields, defaults, test metrics and plots |
 | [Metrics](docs/metrics.md) | Checkpoint selection, timing, memory and CSV columns |
 
 ## Development

@@ -1,6 +1,19 @@
 import time
 import statistics
 import torch
+import torch.nn as nn
+
+def accuracy(y_pred, y_true):
+    if y_pred.shape != y_true.shape:
+        raise ValueError("Predictions and targets must have the same shape")
+    return ((y_pred >= 0) == y_true).float().mean()
+
+METRICS = {
+    'accuracy': accuracy,
+    'mse': nn.MSELoss(),
+    'mae': nn.L1Loss()
+}
+
 
 def model_info(model):
     cnt_params = 0

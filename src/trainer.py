@@ -3,6 +3,7 @@ import time
 import copy
 import torch
 import torch.nn as nn
+from metrics import METRICS
 from torch.utils.data import TensorDataset, DataLoader
 
 OPTIMIZERS = {
@@ -63,7 +64,6 @@ def train(model, dataset, config):
     warmup(model, train_loader, loss_func)
     warmup_elapsed = time.perf_counter() - warmup_start
 
-
     history_loss = {'train': [], 'validate': [], 'test': None, 'best_epoch': None, 'best_loss': None}
     history_time = {'initialization': initialization_elapsed, 'warmup': warmup_elapsed, 'train': [], 'validate': [], 'test': 0}
 
@@ -71,11 +71,9 @@ def train(model, dataset, config):
     best_epoch = 0
     best_weights = None
 
-    
     for epoch in range(epochs):
         model.train()
         start = time.perf_counter()
-
 
         epoch_loss = 0
         samples = 0
@@ -127,18 +125,43 @@ def train(model, dataset, config):
     test_loss = 0
     samples = 0
 
+    metrics = {}
+
+    for key in METRICS:
+        if config.get('metrics', {}).get(key, False):
+            metrics[key] = 0
+
     model.eval()
     with torch.inference_mode():
         for X_batch, Y_batch in test_loader:
             pred = model(X_batch)
             loss = loss_func(pred, Y_batch)
+
             test_loss += loss.item() * len(X_batch)
             samples += len(X_batch)
 
+            for key in metrics:
+                if isinstance(loss_func, nn.BCEWithLogitsLoss):
+                    if key == 'accuracy':
+                        value = METRICS[key](pred, Y_batch)
+                    else:
+                        value = METRICS[key](torch.sigmoid(pred), Y_batch)
+                elif key == 'accuracy':
+                    value = METRICS[key](pred - 0.5, Y_batch)
+                else:
+                    value = METRICS[key](pred, Y_batch)
+
+                metrics[key] += value.item() * len(X_batch)
+
+    for key in metrics:
+        metrics[key] /= samples
+
+    history_loss['metrics'] = metrics
     history_loss['test'] = test_loss / samples
+
     test_elapsed = time.perf_counter() - test_start
     history_time['test'] = test_elapsed
-    
+
     return history_loss, history_time
 
 def warmup(model, loader, loss_func):

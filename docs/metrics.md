@@ -25,6 +25,28 @@ MET multiplies each batch mean by its sample count and divides the total by the 
 
 Training loss uses predictions made before each optimizer step. Validation loss uses one fixed set of weights at the end of the epoch. This difference can make validation loss lower than training loss.
 
+## Optional test metrics
+
+Set these booleans in the experiment’s `[metrics]` section. They default to `false`. MET always reports the training objective on the test split as `test_loss`. Selecting extra metrics leaves training and checkpoint selection unchanged.
+
+| Setting | What MET reports |
+|:---|:---|
+| `accuracy` | Fraction of correct binary predictions. A value of `0.925` means 92.5% correct. Use labels 0 and 1. |
+| `mse` | Mean squared difference between predictions and targets |
+| `mae` | Mean absolute difference between predictions and targets |
+
+The value passed to each metric depends on the training loss.
+
+| Task and loss | Class 1 threshold | Values used for MSE and MAE |
+|:---|:---|:---|
+| Binary classification, `bce` | Logit ≥ 0 | Probabilities after sigmoid |
+| Binary classification, `mse` or `mae` | Output ≥ 0.5 | Raw outputs |
+| Regression, `mse` or `mae` | Accuracy unavailable | Raw outputs |
+
+For example, a logit of zero gives probability 0.5. If the true label is 1, the prediction counts as correct and contributes 0.25 to the squared error. The BCE loss for that example is about 0.693. This is why `test_loss` and `mse` can differ for the same model.
+
+MET calculates the selected scores in the same pass as test loss. Look for them in the terminal’s Evaluation table, the Evaluation section of `report.md` and the final columns of `metrics.csv`. The per-epoch history contains no test scores.
+
 ## Output files
 
 | File | Contents |
@@ -52,6 +74,8 @@ Training loss uses predictions made before each optimizer step. Validation loss 
 | `median_latency` | Median duration in seconds per batch |
 | `p95_latency` | 95th percentile of batch durations in seconds, using inclusive interpolation |
 | `throughput` | Samples processed per second across timed calls |
+
+Optional CSV columns `accuracy`, `mse` and `mae` follow `throughput` in that order. Disabled columns are omitted.
 
 The terminal and Markdown report display memory in MiB and latency in microseconds. Divide bytes by 1,048,576 to get MiB. Multiply seconds by 1,000,000 to get microseconds. Parameter memory excludes activations, gradients, optimizer state and other process memory.
 
